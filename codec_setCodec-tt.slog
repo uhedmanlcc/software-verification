@@ -1,0 +1,43 @@
+setCodec_ts_12(Mensaje,CodeTable) :-
+  pfun(_206180) &
+  pfun(_206180) &
+  dompf(_206180,int(1,_206164)) &
+  size(_206220,_206164) &
+  ran(Mensaje,_206220) &
+  dec(_206164,int) &
+  dec(_206180,rel(int,char)) &
+  dec(_206220,set(char)) &
+  pfun(Mensaje) &
+  Mensaje neq {} &
+  Mensaje={_206570} &
+  dec(_206570,[int,char]).
+
+setCodec_tc_12(Mensaje,CodeTable) :-
+  Mensaje={[0,char:n1]}.
+
+setCodec_ts_13(Mensaje,CodeTable) :-
+  pfun(_206180) &
+  pfun(_206180) &
+  dompf(_206180,int(1,_206164)) &
+  size(_206220,_206164) &
+  ran(Mensaje,_206220) &
+  dec(_206164,int) &
+  dec(_206180,rel(int,char)) &
+  dec(_206220,set(char)) &
+  pfun(Mensaje) &
+  Mensaje neq {} &
+  Mensaje={_206570,_206632/_206634} &
+  _206570 neq _206632 &
+  dec([_206570,_206632],[int,char]) &
+  dec(_206634,set([int,char])).
+
+setCodec_tc_13(Mensaje,CodeTable) :-
+  Mensaje={[2,char:n0],[3,char:n1]}.
+
+setCodec_ts_21(Mensaje,CodeTable) :-
+  Mensaje={} &
+  Mensaje={}.
+
+setCodec_tc_21(Mensaje,CodeTable) :-
+  Mensaje={}.
+

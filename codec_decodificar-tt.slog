@@ -1,0 +1,97 @@
+decodificar_ts_12(Codigo,CodeTable) :-
+  subset(_64964,_64954) &
+  dom(_64934,_64954) &
+  ran(Codigo,_64964) &
+  inv(CodeTable,_64934) &
+  dec(_64934,rel(int,char)) &
+  dec([_64964,_64954],set(int)) &
+  Codigo neq {} &
+  Codigo={_65546} &
+  dec(_65546,[int,int]).
+
+decodificar_tc_12(Codigo,CodeTable) :-
+  Codigo={[0,2]} &
+  CodeTable={[char:n1,2]}.
+
+decodificar_ts_13(Codigo,CodeTable) :-
+  subset(_64964,_64954) &
+  dom(_64934,_64954) &
+  ran(Codigo,_64964) &
+  inv(CodeTable,_64934) &
+  dec(_64934,rel(int,char)) &
+  dec([_64964,_64954],set(int)) &
+  Codigo neq {} &
+  Codigo={_65546,_65608/_65610} &
+  _65546 neq _65608 &
+  dec([_65546,_65608],[int,int]) &
+  dec(_65610,set([int,int])).
+
+decodificar_tc_13(Codigo,CodeTable) :-
+  Codigo={[0,3],[1,3]} &
+  CodeTable={[char:n2,3]}.
+
+decodificar_ts_21(Codigo,CodeTable) :-
+  Codigo={} &
+  Codigo={}.
+
+decodificar_tc_21(Codigo,CodeTable) :-
+  Codigo={}.
+
+decodificar_ts_31(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={}.
+
+decodificar_tc_31(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={}.
+
+decodificar_ts_32(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={_65546} &
+  dec(_65546,[int,int]).
+
+decodificar_tc_32(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={[0,0]}.
+
+decodificar_ts_33(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={_65546,_65608/_65610} &
+  _65546 neq _65608 &
+  dec([_65546,_65608],[int,int]) &
+  dec(_65610,set([int,int])).
+
+decodificar_tc_33(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={[0,0],[1,1]}.
+
+decodificar_ts_42(Codigo,CodeTable) :-
+  _65326 nin _65278 &
+  ran(CodeTable,_65278) &
+  [_65356,_65326]in Codigo &
+  dec(_65278,set(int)) &
+  dec(_65326,int) &
+  dec(_65356,int) &
+  Codigo={_65546} &
+  dec(_65546,[int,int]).
+
+decodificar_tc_42(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={[0,1]}.
+
+decodificar_ts_43(Codigo,CodeTable) :-
+  _65326 nin _65278 &
+  ran(CodeTable,_65278) &
+  [_65356,_65326]in Codigo &
+  dec(_65278,set(int)) &
+  dec(_65326,int) &
+  dec(_65356,int) &
+  Codigo={_65546,_65608/_65610} &
+  _65546 neq _65608 &
+  dec([_65546,_65608],[int,int]) &
+  dec(_65610,set([int,int])).
+
+decodificar_tc_43(Codigo,CodeTable) :-
+  CodeTable={} &
+  Codigo={[1,2],[0,0]}.
+

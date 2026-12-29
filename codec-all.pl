@@ -1,0 +1,14 @@
+dvariables(['CodeTable'=CodeTable]).
+dinvariant(codeTablePfun,codeTablePfun(CodeTable)).
+dinvariant(codeTableInjInv,codeTableInjInv(CodeTable)).
+dinvariant(codesAreConsecutive,codesAreConsecutive(CodeTable)).
+dinitial(codecInicial(CodeTable)).
+all_unsat_vc(setCodec_pi_codeTablePfun,inv,codeTablePfun,setCodec_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Rep,CodeTable_),setCodec(CodeTable,Mensaje,Rep,CodeTable_)).
+all_unsat_vc(setCodec_pi_codeTableInjInv,inv,codeTableInjInv,setCodec_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Rep,CodeTable_),setCodec(CodeTable,Mensaje,Rep,CodeTable_)).
+all_unsat_vc(setCodec_pi_codesAreConsecutive,inv,codesAreConsecutive,setCodec_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Rep,CodeTable_),setCodec(CodeTable,Mensaje,Rep,CodeTable_)).
+all_unsat_vc(codificar_pi_codeTablePfun,inv,codeTablePfun,codificar_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Codigo,Rep),codificar(CodeTable,Mensaje,Codigo,Rep)).
+all_unsat_vc(codificar_pi_codeTableInjInv,inv,codeTableInjInv,codificar_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Codigo,Rep),codificar(CodeTable,Mensaje,Codigo,Rep)).
+all_unsat_vc(codificar_pi_codesAreConsecutive,inv,codesAreConsecutive,codificar_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Codigo,Rep),codificar(CodeTable,Mensaje,Codigo,Rep)).
+all_unsat_vc(decodificar_pi_codeTablePfun,inv,codeTablePfun,decodificar_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Codigo,Rep),decodificar(CodeTable,Mensaje,Codigo,Rep)).
+all_unsat_vc(decodificar_pi_codeTableInjInv,inv,codeTableInjInv,decodificar_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Codigo,Rep),decodificar(CodeTable,Mensaje,Codigo,Rep)).
+all_unsat_vc(decodificar_pi_codesAreConsecutive,inv,codesAreConsecutive,decodificar_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Codigo,Rep),decodificar(CodeTable,Mensaje,Codigo,Rep)).

@@ -1,0 +1,170 @@
+% Verification conditions for codec.slog
+
+% Run check_vcs_codec to see if the program verifies all the VCs
+
+:- type_check.
+
+:- reset_types.
+
+:- consult('codec.slog').
+
+:- notype_check.
+
+:- prolog_call((
+    retractall(all_unsat_vc(_,_,_,_,_,_)),
+    retractall(dinvariant(_,_,_)),
+    retractall(daxiom(_,_,_)),
+    retractall(dinitial(_,_)),
+    retractall(dparameters(_)),
+    retractall(dvariables(_)),
+    (exists_file('codec-all.pl') ->
+       open('codec-all.pl',read,StreamVC)
+    ;
+       print_notfile('codec-all.pl')
+    ),
+    style_check(-singleton),
+    setlog:consult_vc(StreamVC),
+    style_check(+singleton),
+    close(StreamVC))).
+
+% Change this number for a different timeout (ms)
+def_to(60000).
+
+:- prolog_call(nb_setval(vc_num,0)).
+:- prolog_call(nb_setval(vc_ok,0)).
+:- prolog_call(nb_setval(vc_err,0)).
+:- prolog_call(nb_setval(vc_to,0)).
+:- prolog_call(nb_setval(vc_time,0)).
+
+:- prolog_call(dynamic(unsat_sol/6)).
+:- prolog_call(dynamic(vc_proved/1)).
+
+codecInicial_sat_codeTablePfun :-
+  codecInicial(CodeTable) &
+  codeTablePfun(CodeTable).
+
+codecInicial_sat_codeTableInjInv :-
+  codecInicial(CodeTable) &
+  codeTableInjInv(CodeTable).
+
+codecInicial_sat_codesAreConsecutive :-
+  codecInicial(CodeTable) &
+  codesAreConsecutive(CodeTable).
+
+setCodec_is_sat :-
+  setCodec(CodeTable,Mensaje,Rep,CodeTable_) & 
+  CodeTable neq CodeTable_.
+
+setCodec_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Rep,CodeTable_) :-
+  % here conjoin other ax/inv as hypotheses if necessary
+  neg(
+    codeTablePfun(CodeTable) &
+    setCodec(CodeTable,Mensaje,Rep,CodeTable_) implies
+    codeTablePfun(CodeTable_)
+  ).
+
+setCodec_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Rep,CodeTable_) :-
+  % here conjoin other ax/inv as hypotheses if necessary
+  neg(
+    codeTableInjInv(CodeTable) &
+    setCodec(CodeTable,Mensaje,Rep,CodeTable_) implies
+    codeTableInjInv(CodeTable_)
+  ).
+
+setCodec_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Rep,CodeTable_) :-
+  % here conjoin other ax/inv as hypotheses if necessary
+  neg(
+    codesAreConsecutive(CodeTable) &
+    setCodec(CodeTable,Mensaje,Rep,CodeTable_) implies
+    codesAreConsecutive(CodeTable_)
+  ).
+
+codificar_is_sat :-
+  codificar(CodeTable,Mensaje,Codigo,Rep).
+
+codificar_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Codigo,Rep):-
+  % codificar doesn't change codeTablePfun variables
+  neg(true).
+
+codificar_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Codigo,Rep):-
+  % codificar doesn't change codeTableInjInv variables
+  neg(true).
+
+codificar_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Codigo,Rep):-
+  % codificar doesn't change codesAreConsecutive variables
+  neg(true).
+
+decodificar_is_sat :-
+  decodificar(CodeTable,Mensaje,Codigo,Rep).
+
+decodificar_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Codigo,Rep):-
+  % decodificar doesn't change codeTablePfun variables
+  neg(true).
+
+decodificar_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Codigo,Rep):-
+  % decodificar doesn't change codeTableInjInv variables
+  neg(true).
+
+decodificar_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Codigo,Rep):-
+  % decodificar doesn't change codesAreConsecutive variables
+  neg(true).
+
+check_vcs_codec :-
+   def_to(TO) &
+   check_aux(TO,[])!.
+
+check_vcs_codec(Opt) :-
+   def_to(TO) &
+   check_aux(TO,Opt)!.
+
+check_vcs_codec(TO,Opt) :-
+   check_aux(TO,Opt)!.
+
+check_vcs_codec(VC,TO,Opt) :-
+   prolog_call(
+     (atom(VC),!,
+      atom_string(VC,SVC),
+      (\+setlog:vc_proved(VC) ->
+         (setlog:vc_unsat(SVC,_,_,SL,_,_) ->
+            term_string(L,SL)
+         ;
+            setlog:all_unsat_vc(VC,_,_,L,_,_)
+         ),
+         check_unsat_vc1(L,TO,Opt)
+      ;
+         nl,write(VC),write(' already proved'),nl
+      )
+     )
+  ).
+
+check_sat_vc(VCID) :- prolog_call(check_sat_vc1(VCID)).
+
+check_unsat_vc(VCID,TO,Opt) :- prolog_call(check_unsat_vc1(VCID,TO,Opt)).
+
+check_aux_set_initial :- prolog_call(check_aux_set_initial1).
+
+check_aux_stats :- prolog_call(check_aux_stats1).
+
+check_aux(TO,Opt) :-
+  check_aux_set_initial &
+  check_sat_vc(codecInicial_sat_codeTablePfun) &
+  check_sat_vc(codecInicial_sat_codeTableInjInv) &
+  check_sat_vc(codecInicial_sat_codesAreConsecutive) &
+  check_sat_vc(setCodec_is_sat) &
+  check_sat_vc(codificar_is_sat) &
+  check_sat_vc(decodificar_is_sat) &
+  check_unsat_vc(setCodec_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Rep,CodeTable_),TO,Opt) &
+  check_unsat_vc(setCodec_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Rep,CodeTable_),TO,Opt) &
+  check_unsat_vc(setCodec_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Rep,CodeTable_),TO,Opt) &
+  check_unsat_vc(codificar_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Codigo,Rep),TO,Opt) &
+  check_unsat_vc(codificar_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Codigo,Rep),TO,Opt) &
+  check_unsat_vc(codificar_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Codigo,Rep),TO,Opt) &
+  check_unsat_vc(decodificar_pi_codeTablePfun(CodeTable,CodeTable,Mensaje,Codigo,Rep),TO,Opt) &
+  check_unsat_vc(decodificar_pi_codeTableInjInv(CodeTable,CodeTable,Mensaje,Codigo,Rep),TO,Opt) &
+  check_unsat_vc(decodificar_pi_codesAreConsecutive(CodeTable,CodeTable,Mensaje,Codigo,Rep),TO,Opt) &
+  check_aux_stats.
+
+:- nl & prolog_call(ansi_format([bold,fg(green)],'Type checking has been deactivated.',[])) & nl & nl.
+
+:- nl & prolog_call(ansi_format([bold,fg(green)],'Call check_vcs_codec to run the verification conditions.',[])) & nl & nl.
+

@@ -1,0 +1,641 @@
+\documentclass[titlepage]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{zed-csp}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\labelitemi}{$\bullet$}
+
+% Entorno theorem para LaTeX; Z/EVES lo interpreta por su cuenta
+\newenvironment{theorem}[1]
+  {\par\medskip\noindent\textbf{Teorema (#1)}\begin{zed}}
+  {\end{zed}\medskip}
+
+\title{Verificación de Software}
+\author{Ulises Hedman}
+\date{21 de diciembre de 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introducción}
+El sistema implementa una codificación por sustitución en la cual se asigna a
+cada carácter de un alfabeto un número natural positivo distinto, utilizando
+códigos consecutivos desde el uno.
+
+La codificación de un mensaje consiste en sustituir cada carácter por su código
+correspondiente, mientras que la decodificación consiste en realizar la sustitución
+inversa utilizando la misma tabla de códigos.
+
+\section{Requerimientos}
+\begin{itemize}
+  \item Generar una tabla que asigne a cada carácter registrado un número natural
+  positivo distinto, utilizando códigos consecutivos desde el uno.
+  \item Codificar mensajes utilizando la tabla de códigos generada.
+  \item Decodificar mensajes utilizando la tabla de códigos generada.
+  \item Informar los errores que se produzcan durante la configuración, codificación
+  o decodificación, sin modificar el estado del sistema.
+\end{itemize}
+
+\section{Designaciones}
+
+\begin{itemize}
+  \item Tipos básicos y conjuntos:
+  \begin{itemize}
+    \item $c$ es un carácter del alfabeto $\approx \mathrm{CHAR}(c)$
+  \end{itemize}
+  \item Estado:
+  \begin{itemize}
+    \item El codificador posee la tabla de códigos $ct$ $\approx Codec(ct)$
+  \end{itemize}
+  \item Operaciones:
+  \begin{itemize}
+    \item Generar la tabla de códigos según el mensaje $m$, comunicando el resultado
+    $r$ $\approx SetCodec(m, r)$
+    \item Codificar el mensaje $m$ obteniendo el código $k$ y comunicando el
+    resultado $r$ $\approx Codificar(m, k, r)$
+    \item Decodificar el código $k$ en el mensaje $m$ y comunicar el resultado $r$ $\approx Decodificar(k, m, r)$
+  \end{itemize}
+  \item Respuestas:
+  \begin{itemize}
+    \item La operación se realizó correctamente $\approx$ \texttt{ok}
+    \item Se intentó configurar el codificador o codificar utilizando un mensaje
+    vacío. $\approx$ \texttt{errorMensajeVacio}
+    \item Se intentó codificar o decodificar sin una tabla de códigos $\approx$ \texttt{errorTablaCodigosVacia}
+    \item Se intentó codificar un carácter sin código asignado $\approx$ \texttt{errorCaracterNoRegistrado}
+    \item Se intentó decodificar un código vacío $\approx$ \texttt{errorCodigoVacio}
+    \item Se intentó decodificar un código que contiene un número que no corresponde a ningún
+    carácter $\approx$ \texttt{errorCodigoNoRegistrado}
+  \end{itemize}
+\end{itemize}
+
+\section{Especificación}
+
+\begin{zed}
+[CHAR]
+\end{zed}
+
+\begin{zed}
+TEXT == \num \pfun CHAR
+\end{zed}
+
+\begin{zed}
+CODE == \num \pfun \num
+\end{zed}
+
+Para simplificar la especificación, en lugar de utilizar secuencias se emplean
+funciones parciales con números enteros como dominio. Los índices
+identifican y ordenan las posiciones de los elementos; no se exige que sean
+consecutivos.
+
+\begin{zed}
+  RESPUESTA ::= ok
+  \\ | errorMensajeVacio
+  \\ | errorTablaCodigosVacia
+  \\ | errorCaracterNoRegistrado
+  \\ | errorCodigoVacio
+  \\ | errorCodigoNoRegistrado
+\end{zed}
+
+\begin{schema}{Codec}
+  codeTable : CHAR \rel \num
+\end{schema}
+
+\begin{schema}{CodecInicial}
+  Codec
+\where
+  codeTable = \emptyset
+\end{schema}
+
+\begin{schema}{CodecInv}
+  Codec
+\where
+  codeTable \in CHAR \pfun \nat \\
+  \ran codeTable = 1 \upto \# codeTable
+\end{schema}
+
+\begin{schema}{SetCodecOk}
+  \Delta Codec \\
+  mensaje? : TEXT \\
+  rep! : RESPUESTA
+\where
+  mensaje? \neq \emptyset \\
+  \dom codeTable' = \ran mensaje? \\
+  codeTable' \in CHAR \pinj \nat \\
+  \ran codeTable' = 1 \upto \# codeTable' \\
+  rep! = ok
+\end{schema}
+
+La asignación de códigos es no determinística, respetando
+la inyectividad y consecutividad de la tabla.
+
+\begin{schema}{MensajeVacio}
+  \Xi Codec \\
+  mensaje? : TEXT \\
+  rep! : RESPUESTA
+\where
+  mensaje? = \emptyset \\
+  rep! = errorMensajeVacio
+\end{schema}
+
+\begin{zed}
+  SetCodec \defs SetCodecOk \lor MensajeVacio
+\end{zed}
+
+\begin{schema}{CodificarOk}
+  \Xi Codec \\
+  mensaje? : TEXT \\
+  codigo! : CODE \\
+  rep! : RESPUESTA
+\where
+  mensaje? \neq \emptyset \\
+  \ran mensaje? \subseteq \dom codeTable \\
+  codigo! = mensaje? \comp codeTable \\
+  rep! = ok
+\end{schema}
+
+Se utiliza la composición de relaciones ($\comp$) para
+sustituir cada carácter por su código, conservando su posición.
+
+\begin{schema}{CodeTableVacia}
+  \Xi Codec \\
+  rep! : RESPUESTA
+\where
+  codeTable = \emptyset \\
+  rep! = errorTablaCodigosVacia
+\end{schema}
+
+\begin{schema}{CaracterNoRegistrado}
+  \Xi Codec \\
+  mensaje? : TEXT \\
+  rep! : RESPUESTA
+\where
+  \lnot (\ran mensaje? \subseteq \dom codeTable) \\
+  rep! = errorCaracterNoRegistrado
+\end{schema}
+
+\begin{zed}
+  CodificarError \defs MensajeVacio \lor CodeTableVacia \lor CaracterNoRegistrado
+\end{zed}
+
+\begin{zed}
+  Codificar \defs CodificarOk \lor CodificarError
+\end{zed}
+
+\begin{schema}{DecodificarOk}
+  \Xi Codec \\
+  codigo? : CODE \\
+  mensaje! : TEXT \\
+  rep! : RESPUESTA
+\where
+  codigo? \neq \emptyset \\
+  \ran codigo? \subseteq \ran codeTable \\
+  mensaje! = codigo? \comp codeTable \inv \\
+  rep! = ok
+\end{schema}
+
+Se utiliza la composición con la inversa de la tabla
+de códigos para recuperar los caracteres originales.
+
+\begin{schema}{CodigoVacio}
+  \Xi Codec \\
+  codigo? : CODE \\
+  rep! : RESPUESTA
+\where
+  codigo? = \emptyset \\
+  rep! = errorCodigoVacio
+\end{schema}
+
+\begin{schema}{CodigoNoRegistrado}
+  \Xi Codec \\
+  codigo? : CODE \\
+  rep! : RESPUESTA
+\where
+  \lnot (\ran codigo? \subseteq \ran codeTable) \\
+  rep! = errorCodigoNoRegistrado
+\end{schema}
+
+\begin{zed}
+  DecodificarError \defs CodigoVacio \lor CodeTableVacia \lor CodigoNoRegistrado
+\end{zed}
+
+\begin{zed}
+  Decodificar \defs DecodificarOk \lor DecodificarError
+\end{zed}
+
+\section{Teoremas}
+
+\begin{theorem}{SetCodecPI}
+  \forall SetCodec | CodecInv \spot CodecInv'
+\end{theorem}
+
+\begin{theorem}{CodificarPI}
+  \forall Codificar | CodecInv \spot CodecInv'
+\end{theorem}
+
+\begin{theorem}{DecodificarPI}
+  \forall Decodificar | CodecInv \spot CodecInv'
+\end{theorem}
+
+\section{Interacción con el VCG}
+
+Una vez realizada la traducción de la especificación Z a
+\{log\}, se utilizó el VCG para generar las condiciones de verificación e
+intentar descargarlas. Los comandos para repetir la comprobación sobre el
+prototipo corregido son los siguientes.
+
+\begin{verbatim}
+type_check.
+consult('codec.slog').
+vcg('codec.slog').
+consult('codec-vc.slog').
+check_vcs_codec.
+\end{verbatim}
+
+Durante las primeras ejecuciones se encontraron dificultades
+en la descarga de las condiciones de verificación asociadas
+a la operación setCodec. En particular, se presentaron
+problemas de tiempo de ejecución en las condiciones
+\verb|{setCodec_is_sat}| y \verb|{setCodec_pi_codeTableInjInv}|.
+
+La especificación original utilizaba una tabla de frecuencias
+y una tabla de códigos. La generación de ambas tablas
+involucraba restricciones de cardinalidad, composición de
+relaciones y cuantificadores universales, lo que dificultaba
+la resolución de las condiciones de verificación.
+
+Se decidió simplificar el modelo eliminando la tabla de
+frecuencias y la dependencia entre las frecuencias de
+aparición de los caracteres y los códigos asignados.
+
+Además, se reformuló la generación de la tabla de códigos
+utilizando restricciones de dominio, inversión de relaciones
+y funciones parciales. De esta manera, la generación de la
+tabla garantiza que cada carácter tenga asignado un código
+distinto.
+
+En la formulación del modelo no se agregaron otros invariantes como
+hipótesis de los lemas de invarianza. La operación \texttt{setCodec}
+garantiza las propiedades de la nueva tabla durante su generación,
+mientras que \texttt{codificar} y \texttt{decodificar} no modifican
+el estado.
+
+No se utilizaron los comandos vcgce, vcace ni findh,
+debido a que las principales dificultades encontradas
+estuvieron relacionadas con los tiempos de resolución
+de las condiciones de verificación, y no con la obtención
+de contraejemplos o la falta de hipótesis.
+
+Para abordar estas dificultades se optó por reformular
+y simplificar la especificación.
+
+Finalmente, el resultado de la ejecucion de \verb|check_vcs_codec.| fue
+
+\begin{verbatim}
+{log}=> check_vcs_codec.
+
+Checking codecInicial_sat_codeTablePfun ... OK
+Checking codecInicial_sat_codeTableInjInv ... OK
+Checking codecInicial_sat_codesAreConsecutive ... OK
+Checking setCodec_is_sat ... OK
+Checking codificar_is_sat ... OK
+Checking decodificar_is_sat ... OK
+Checking setCodec_pi_codeTablePfun ... OK
+Checking setCodec_pi_codeTableInjInv ... OK
+Checking setCodec_pi_codesAreConsecutive ... OK
+Checking codificar_pi_codeTablePfun ... OK
+Checking codificar_pi_codeTableInjInv ... OK
+Checking codificar_pi_codesAreConsecutive ... OK
+Checking decodificar_pi_codeTablePfun ... OK
+Checking decodificar_pi_codeTableInjInv ... OK
+Checking decodificar_pi_codesAreConsecutive ... OK
+
+Total VCs: 15 (discharged: 15, failed: 0, timeout: 0)
+Execution time (excluding timeouts): 44.87348198890686 s
+yes
+\end{verbatim}
+
+\section{Simulaciones}
+
+Para comprobar los invariantes después de cada operación, se indican en
+la lista asociada al estado inicial de Next. Se comprueban la funcionalidad
+de la tabla, la funcionalidad de su inversa y los límites del intervalo de
+códigos. Next informa los incumplimientos; si un invariante se satisface,
+no imprime un mensaje adicional. Ambas simulaciones se deben repetir con
+esta configuración.
+
+\subsection{Simulación 1}
+
+En esta simulación se muestra un caso exitoso de uso: primero se registra un mensaje,
+luego se codifica y finalmente se decodifica el código obtenido.
+
+\begin{verbatim}
+  {log}=> [initial] 
+  >> setCodec(Mensaje:{[1,h],[2,e],[3,l],[4,l],[5,o]}, Rep) 
+  >> codificar(Mensaje:{[1,h],[2,e],[3,l],[4,l],[5,o]}, Codigo,  Rep) 
+  >> decodificar(Codigo:Codigo,Mensaje,Rep).
+
+  Execution trace is:
+  CodeTable = {}
+    ----> setCodec(Mensaje:{[1,h],[2,e],[3,l],[4,l],[5,o]},Rep)
+  Rep = ok,  
+  CodeTable = {[h,1],[e,2],[l,3],[o,4]}
+    ----> codificar(Mensaje:{[1,h],[2,e],[3,l],[4,l],[5,o]},Codigo,Rep)
+  CodeTable = {[h,1],[e,2],[l,3],[o,4]},  
+  Codigo = {[1,1],[2,2],[3,3],[4,3],[5,4]},  
+  Rep = ok
+    ----> decodificar(Codigo:Codigo,Mensaje,Rep)
+  CodeTable = {[h,1],[e,2],[l,3],[o,4]},  
+  Mensaje = {[1,h],[2,e],[3,l],[4,l],[5,o]},  
+  Rep = ok
+
+  true
+\end{verbatim}
+
+\subsection{Simulación 2}
+
+En esta simulación primero se configura el codificador y se comprueba una
+codificación y decodificación exitosas. Luego se reemplaza la tabla por otra
+con caracteres distintos. Se intenta codificar un carácter no registrado y
+decodificar un número que no corresponde a ningún carácter. Finalmente, se
+intenta configurar el codificador con un mensaje vacío, lo que debe preservar
+la tabla vigente.
+
+\begin{verbatim}
+  {log}=> [initial] 
+  >> setCodec( Mensaje:{[1,a],[2,a],[3,b]}, Rep ) 
+  >> codificar( Mensaje:{[1,a],[2,b],[3,a]}, Codigo, Rep) 
+  >> decodificar(Codigo:Codigo, Mensaje, Rep) 
+  >> setCodec(Mensaje:{[1,x],[2,x],[3,x],[4,y]}, Rep) 
+  >> codificar(Mensaje:{[1,a]}, Codigo, Rep) 
+  >> decodificar(Codigo:{[1,99]}, Mensaje, Rep) 
+  >> setCodec(Mensaje:{}, Rep).
+
+  Execution trace is:
+  CodeTable = {}
+    ----> setCodec(Mensaje:{[1,a],[2,a],[3,b]},Rep)
+  Rep = ok,  
+  CodeTable = {[a,1],[b,2]}
+    ----> codificar(Mensaje:{[1,a],[2,b],[3,a]},Codigo,Rep)
+  CodeTable = {[a,1],[b,2]},  
+  Codigo = {[1,1],[2,2],[3,1]},  
+  Rep = ok
+    ----> decodificar(Codigo:Codigo,Mensaje,Rep)
+  CodeTable = {[a,1],[b,2]},  
+  Mensaje = {[1,a],[2,b],[3,a]},  
+  Rep = ok
+    ----> setCodec(Mensaje:{[1,x],[2,x],[3,x],[4,y]},Rep)
+  Rep = ok,  
+  CodeTable = {[x,1],[y,2]}
+    ----> codificar(Mensaje:{[1,a]},Codigo,Rep)
+  CodeTable = {[x,1],[y,2]},  
+  Codigo = {},  
+  Rep = errorCaracterNoRegistrado
+    ----> decodificar(Codigo:{[1,99]},Mensaje,Rep)
+  CodeTable = {[x,1],[y,2]},  
+  Mensaje = {},  
+  Rep = errorCodigoNoRegistrado
+    ----> setCodec(Mensaje:{},Rep)
+  Rep = errorMensajeVacio,  
+  CodeTable = {[x,1],[y,2]}
+
+  true
+\end{verbatim}
+
+\section{Casos de prueba}
+
+Se utiliza \verb|{log}-TTF| para generar casos de prueba a partir de la
+especificación formal. Antes de iniciar la generación, se prepara la sesión
+de \verb|{log}| ejecutando estos comandos en el orden indicado:
+
+\begin{verbatim}
+type_check.
+consult('codec.slog').
+vcg('codec.slog').
+consult('codec-vc.slog').
+\end{verbatim}
+
+Se aplica la táctica DNF para separar los escenarios funcionales de cada
+operación en clases de prueba. Posteriormente se aplica la táctica SC
+(cardinalidad estándar) sobre el mensaje o código de entrada, distinguiendo
+conjuntos vacíos, unitarios y con más de un elemento. Finalmente, se eliminan
+las clases insatisfacibles mediante \verb|prunett|, se genera un caso por cada
+hoja con \verb|gentc| y se exportan las especificaciones y casos de prueba
+mediante \verb|exporttt|.
+
+El entorno \{log\}-TTF genera las clases sin incorporar los invariantes de
+estado. Por eso algunos casos contienen tablas que no satisfacen la
+consecutividad de los códigos. Dichos casos evalúan las restricciones de las
+operaciones independientemente de los invariantes; no representan necesariamente
+estados alcanzables desde la inicialización.
+
+\textbf{Resultados de referencia:} los árboles y los casos que se muestran a
+continuación fueron generados con la versión previa del prototipo. Deben
+regenerarse con la versión corregida, exportarse y reemplazarse por los
+resultados de la nueva ejecución; se debe comprobar que cada hoja tenga un
+caso de prueba. No se presentan estos resultados previos como una nueva ejecución.
+
+\subsection{SetCodec}
+
+\subsubsection{Generación de casos de prueba}
+
+\begin{verbatim}
+  ttf(codec).
+  applydnf(setCodec(Mensaje)).
+  applysc(setCodec_vis, Mensaje).
+  prunett.
+  gentc.
+  exporttt.
+\end{verbatim}
+
+\subsubsection{Árbol de casos de prueba}
+
+\begin{samepage}
+\begin{verbatim}
+  setCodec_vis
+    setCodec_dnf_1
+      setCodec_sc_12 -> setCodec_tc_12
+      setCodec_sc_13 -> setCodec_tc_13
+    setCodec_dnf_2
+      setCodec_sc_21 -> setCodec_tc_21
+\end{verbatim}
+\end{samepage}
+
+\subsubsection{Casos de prueba}
+
+\begin{verbatim}
+  setCodec_tc_12 is:
+  Mensaje = {[0,char:n1]}
+
+  setCodec_tc_13 is:
+  Mensaje = {[2,char:n0],[3,char:n1]}
+
+  setCodec_tc_21 is:
+  Mensaje = {}
+\end{verbatim}
+
+Se ve que los casos de prueba generados son:
+\begin{itemize}
+  \item Registrar un mensaje con un solo carácter.
+  \item Registrar un mensaje con varios caracteres.
+  \item Registrar un mensaje vacío.
+\end{itemize}
+
+\subsection{Codificar}
+
+\subsubsection{Generación de casos de prueba}
+
+\begin{verbatim}
+  ttf(codec).
+  applydnf(codificar(Mensaje)).
+  applysc(codificar_vis, Mensaje).
+  prunett.
+  gentc.
+  exporttt.
+\end{verbatim}
+
+\subsubsection{Árbol de casos de prueba}
+
+\begin{samepage}
+\begin{verbatim}
+  codificar_vis
+    codificar_dnf_1
+      codificar_sc_11 -> codificar_tc_11
+      codificar_sc_12 -> codificar_tc_12
+      codificar_sc_13 -> codificar_tc_13
+    codificar_dnf_2
+      codificar_sc_22 -> codificar_tc_22
+      codificar_sc_23 -> codificar_tc_23
+    codificar_dnf_3
+      codificar_sc_31 -> codificar_tc_31
+    codificar_dnf_4
+      codificar_sc_42 -> codificar_tc_42
+      codificar_sc_43 -> codificar_tc_43
+\end{verbatim}
+\end{samepage}
+
+\subsubsection{Casos de prueba}
+
+\begin{verbatim}
+  codificar_tc_11 is:
+  CodeTable = {},
+  Mensaje = {}
+
+  codificar_tc_12 is:
+  CodeTable = {},
+  Mensaje = {[0,char:n0]}
+
+  codificar_tc_13 is:
+  CodeTable = {},
+  Mensaje = {[0,char:n0],[1,char:n1]}
+
+  codificar_tc_22 is:
+  CodeTable = {},
+  Mensaje = {[0,char:n1]}
+
+  codificar_tc_23 is:
+  CodeTable = {},
+  Mensaje = {[1,char:n2],[0,char:n0]}
+
+  codificar_tc_31 is:
+  Mensaje = {}
+
+  codificar_tc_42 is:
+  CodeTable = {[char:n2,1]},
+  Mensaje = {[0,char:n2]}
+
+  codificar_tc_43 is:
+  CodeTable = {[char:n3,2]},
+  Mensaje = {[0,char:n3],[1,char:n3]}
+\end{verbatim}
+
+Se ve que los casos de prueba generados son:
+\begin{itemize}
+  \item Codificar un mensaje vacío con una tabla de códigos vacía.
+  \item Codificar un mensaje con un caracter y una tabla de códigos vacía.
+  \item Codificar un mensaje con varios caracteres y una tabla de códigos vacía.
+  \item Codificar un mensaje vacío sin tabla de códigos.
+  \item Codificar un mensaje con un caracter y una tabla de códigos no vacía.
+  \item Codificar un mensaje con varios caracteres y una tabla de códigos no vacía.
+\end{itemize}
+El archivo exportado es \verb|codec_codificar-tt.slog|.
+
+\subsection{Decodificar}
+
+\subsubsection{Generación de casos de prueba}
+
+\begin{verbatim}
+  ttf(codec).
+  applydnf(decodificar(Codigo)).
+  applysc(decodificar_vis, Codigo).
+  prunett.
+  gentc.
+  exporttt.
+\end{verbatim}
+
+\subsubsection{Árbol de casos de prueba}
+
+\begin{samepage}
+\begin{verbatim}
+  decodificar_vis
+    decodificar_dnf_1
+      decodificar_sc_12 -> decodificar_tc_12
+      decodificar_sc_13 -> decodificar_tc_13
+    decodificar_dnf_2
+      decodificar_sc_21 -> decodificar_tc_21
+    decodificar_dnf_3
+      decodificar_sc_31 -> decodificar_tc_31
+      decodificar_sc_32 -> decodificar_tc_32
+      decodificar_sc_33 -> decodificar_tc_33
+    decodificar_dnf_4
+      decodificar_sc_42 -> decodificar_tc_42
+      decodificar_sc_43 -> decodificar_tc_43
+\end{verbatim}
+\end{samepage}
+
+\subsubsection{Casos de prueba}
+
+\begin{verbatim}
+decodificar_tc_12 is:
+Codigo = {[0,2]},
+CodeTable = {[char:n1,2]}
+
+decodificar_tc_13 is:
+Codigo = {[0,3],[1,3]},
+CodeTable = {[char:n2,3]}
+
+decodificar_tc_21 is:
+Codigo = {}
+
+decodificar_tc_31 is:
+CodeTable = {},
+Codigo = {}
+
+decodificar_tc_32 is:
+CodeTable = {},
+Codigo = {[0,0]}
+
+decodificar_tc_33 is:
+CodeTable = {},
+Codigo = {[0,0],[1,1]}
+
+decodificar_tc_42 is:
+CodeTable = {},
+Codigo = {[0,1]}
+
+decodificar_tc_43 is:
+CodeTable = {},
+Codigo = {[1,2],[0,0]}
+\end{verbatim}
+
+Se ve que los casos de prueba generados son:
+\begin{itemize}
+  \item Decodificar un código con un caracter con una tabla de códigos no vacía.
+  \item Decodificar un código con varios caracteres y una tabla de códigos no vacía.
+  \item Decodificar un código vacío sin tabla de códigos.
+  \item Decodificar un código vacío con una tabla de códigos vacía.
+  \item Decodificar un código con un caracter con una tabla de códigos vacía.
+  \item Decodificar un código con varios caracteres con una tabla de códigos vacía.
+\end{itemize}
+El archivo exportado es \verb|codec_decodificar-tt.slog|.
+
+\end{document}

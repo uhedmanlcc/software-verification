@@ -1,0 +1,172 @@
+variables([CodeTable]).
+
+def_type(text, rel(int, char)).
+def_type(code, rel(int, int)).
+def_type(ct, rel(char, int)).
+
+def_type(respuesta, enum([
+  ok,
+  errorMensajeVacio,
+  errorTablaCodigosVacia,
+  errorCaracterNoRegistrado,
+  errorCodigoVacio,
+  errorCodigoNoRegistrado
+])).
+
+invariant(codeTablePfun).
+dec_p_type(codeTablePfun(ct)).
+codeTablePfun(CodeTable) :-
+  pfun(CodeTable).
+
+invariant(codeTableInjInv).
+dec_p_type(codeTableInjInv(ct)).
+codeTableInjInv(CodeTable) :-
+  foreach([[Ch1, Cod1] in CodeTable, [Ch2, Cod2] in CodeTable],
+    Cod1 neq Cod2 or Ch1 = Ch2).
+
+invariant(codesAreConsecutive).
+dec_p_type(codesAreConsecutive(ct)).
+codesAreConsecutive(CodeTable) :-
+  let([N],
+    dec(N, int) & size(CodeTable, N),
+    foreach([_Ch, Cod] in CodeTable, 1 =< Cod & Cod =< N)
+  ).
+
+initial(codecInicial).
+dec_p_type(codecInicial(ct)).
+codecInicial(CodeTable) :-
+  CodeTable = {}.
+
+%
+% SetCodec
+%
+
+dec_p_type(generarCodeTable(text, ct)).
+generarCodeTable(Mensaje, CodeTable) :-
+  dec(Chars, set(char)) &
+  dec(InvCT, rel(int, char)) &
+  dec(N, int) &
+  ran(Mensaje, Chars) &
+  size(Chars, N) &
+  dom(CodeTable, Chars) &
+  pfun(CodeTable) &
+  inv(CodeTable, InvCT) &
+  dom(InvCT, int(1,N)) &
+  pfun(InvCT).
+
+dec_p_type(setCodecOk(text, respuesta, ct)).
+setCodecOk(Mensaje, Rep, CodeTable_) :-
+  Mensaje neq {} &
+  pfun(Mensaje) &
+  generarCodeTable(Mensaje, CodeTable_) &
+  Rep = ok.
+
+dec_p_type(mensajeVacio(text, respuesta)).
+mensajeVacio(Mensaje, Rep) :-
+  Mensaje = {} &
+  Rep = errorMensajeVacio.
+
+operation(setCodec).
+dec_p_type(setCodec(ct, text, respuesta, ct)).
+setCodec(CodeTable, Mensaje, Rep, CodeTable_) :-
+  pfun(Mensaje) & (
+    setCodecOk(Mensaje, Rep, CodeTable_)
+    or
+    mensajeVacio(Mensaje, Rep) & CodeTable_ = CodeTable
+  ).
+
+%
+% Codificar
+%
+
+dec_p_type(codificarOk(ct, text, code, respuesta)).
+codificarOk(CodeTable, Mensaje, Codigo, Rep) :-
+  Mensaje neq {} &
+  dec([Ran, Dom], set(char)) &
+  ran(Mensaje, Ran) &
+  dom(CodeTable, Dom) &
+  subset(Ran, Dom) &
+  comp(Mensaje, CodeTable, Codigo) &
+  pfun(Codigo) &
+  Rep = ok.
+
+dec_p_type(codeTableVacia(ct, respuesta)).
+codeTableVacia(CodeTable, Rep) :-
+  CodeTable = {} &
+  Rep = errorTablaCodigosVacia.
+
+dec_p_type(caracterNoRegistrado(ct, text, respuesta)).
+caracterNoRegistrado(CodeTable, Mensaje, Rep) :-
+  dec(Idx, int) &
+  dec(Ch, char) &
+  dec(Dom, set(char)) &
+  [Idx, Ch] in Mensaje &
+  dom(CodeTable, Dom) &
+  Ch nin Dom &
+  Rep = errorCaracterNoRegistrado.
+
+dec_p_type(codificarError(ct, text, respuesta)).
+codificarError(CodeTable, Mensaje, Rep) :-
+  codeTableVacia(CodeTable, Rep)
+  or
+  caracterNoRegistrado(CodeTable, Mensaje, Rep)
+  or
+  mensajeVacio(Mensaje, Rep).
+
+operation(codificar).
+dec_p_type(codificar(ct, text, code, respuesta)).
+codificar(CodeTable, Mensaje, Codigo, Rep) :-
+  pfun(Mensaje) & (
+    codificarOk(CodeTable, Mensaje, Codigo, Rep)
+    or
+    codificarError(CodeTable, Mensaje, Rep) & Codigo = {}
+  ).
+
+%
+% Decodificar
+%
+
+dec_p_type(decodificarOk(ct, text, code, respuesta)).
+decodificarOk(CodeTable, Mensaje, Codigo, Rep) :-
+  Codigo neq {} &
+  dec([Ran, Dom], set(int)) &
+  dec(InvCT, rel(int, char)) &
+  inv(CodeTable, InvCT) &
+  ran(Codigo, Ran) &
+  dom(InvCT, Dom) &
+  subset(Ran, Dom) &
+  comp(Codigo, InvCT, Mensaje) &
+  pfun(Mensaje) &
+  Rep = ok.
+
+dec_p_type(codigoVacio(code, respuesta)).
+codigoVacio(Codigo, Rep) :-
+  Codigo = {} &
+  Rep = errorCodigoVacio.
+
+dec_p_type(codigoNoRegistrado(ct, code, respuesta)).
+codigoNoRegistrado(CodeTable, Codigo, Rep) :-
+  dec(Idx, int) &
+  dec(Cod, int) &
+  dec(Ran, set(int)) &
+  [Idx, Cod] in Codigo &
+  ran(CodeTable, Ran) &
+  Cod nin Ran &
+  Rep = errorCodigoNoRegistrado.
+
+dec_p_type(decodificarError(ct, code, respuesta)).
+decodificarError(CodeTable, Codigo, Rep) :-
+  codigoVacio(Codigo, Rep)
+  or
+  codeTableVacia(CodeTable, Rep)
+  or
+  codigoNoRegistrado(CodeTable, Codigo, Rep).
+
+operation(decodificar).
+dec_p_type(decodificar(ct, text, code, respuesta)).
+decodificar(CodeTable, Mensaje, Codigo, Rep) :-
+  pfun(Codigo) & (
+    decodificarOk(CodeTable, Mensaje, Codigo, Rep)
+    or
+    decodificarError(CodeTable, Codigo, Rep) & Mensaje = {}
+  ).
