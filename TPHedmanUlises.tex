@@ -110,7 +110,8 @@ consecutivos.
   Codec
 \where
   codeTable \in CHAR \pfun \nat \\
-  \ran codeTable = 1 \upto \# codeTable
+  codeTable \inv \in \num \pfun CHAR \\
+  \ran codeTable \subseteq 1 \upto \# codeTable
 \end{schema}
 
 \begin{schema}{SetCodecOk}
