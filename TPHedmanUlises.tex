@@ -253,11 +253,11 @@ intentar descargarlas. Los comandos para repetir la comprobación sobre el
 prototipo corregido son los siguientes.
 
 \begin{verbatim}
-type_check.
-consult('codec.slog').
-vcg('codec.slog').
-consult('codec-vc.slog').
-check_vcs_codec.
+  type_check.
+  consult('codec.slog').
+  vcg('codec.slog').
+  consult('codec-vc.slog').
+  check_vcs_codec.
 \end{verbatim}
 
 Durante las primeras ejecuciones se encontraron dificultades
@@ -300,27 +300,27 @@ y simplificar la especificación.
 Finalmente, el resultado de la ejecucion de \verb|check_vcs_codec.| fue
 
 \begin{verbatim}
-{log}=> check_vcs_codec.
+  {log}=> check_vcs_codec.
 
-Checking codecInicial_sat_codeTablePfun ... OK
-Checking codecInicial_sat_codeTableInjInv ... OK
-Checking codecInicial_sat_codesAreConsecutive ... OK
-Checking setCodec_is_sat ... OK
-Checking codificar_is_sat ... OK
-Checking decodificar_is_sat ... OK
-Checking setCodec_pi_codeTablePfun ... OK
-Checking setCodec_pi_codeTableInjInv ... OK
-Checking setCodec_pi_codesAreConsecutive ... OK
-Checking codificar_pi_codeTablePfun ... OK
-Checking codificar_pi_codeTableInjInv ... OK
-Checking codificar_pi_codesAreConsecutive ... OK
-Checking decodificar_pi_codeTablePfun ... OK
-Checking decodificar_pi_codeTableInjInv ... OK
-Checking decodificar_pi_codesAreConsecutive ... OK
+  Checking codecInicial_sat_codeTablePfun ... OK
+  Checking codecInicial_sat_codeTableInjInv ... OK
+  Checking codecInicial_sat_codesAreConsecutive ... OK
+  Checking setCodec_is_sat ... OK
+  Checking codificar_is_sat ... OK
+  Checking decodificar_is_sat ... OK
+  Checking setCodec_pi_codeTablePfun ... OK
+  Checking setCodec_pi_codeTableInjInv ... OK
+  Checking setCodec_pi_codesAreConsecutive ... OK
+  Checking codificar_pi_codeTablePfun ... OK
+  Checking codificar_pi_codeTableInjInv ... OK
+  Checking codificar_pi_codesAreConsecutive ... OK
+  Checking decodificar_pi_codeTablePfun ... OK
+  Checking decodificar_pi_codeTableInjInv ... OK
+  Checking decodificar_pi_codesAreConsecutive ... OK
 
-Total VCs: 15 (discharged: 15, failed: 0, timeout: 0)
-Execution time (excluding timeouts): 44.87348198890686 s
-yes
+  Total VCs: 15 (discharged: 15, failed: 0, timeout: 0)
+  Execution time (excluding timeouts): 44.87348198890686 s
+  yes
 \end{verbatim}
 
 \section{Simulaciones}
@@ -424,15 +424,15 @@ especificación formal. Antes de iniciar la generación, se prepara la sesión
 de \verb|{log}| ejecutando estos comandos en el orden indicado:
 
 \begin{verbatim}
-type_check.
-consult('codec.slog').
-vcg('codec.slog').
-consult('codec-vc.slog').
+  type_check.
+  consult('codec.slog').
+  vcg('codec.slog').
+  consult('codec-vc.slog').
 \end{verbatim}
 
 Se aplica la táctica DNF para separar los escenarios funcionales de cada
 operación en clases de prueba. Posteriormente se aplica la táctica SC
-(cardinalidad estándar) sobre el mensaje o código de entrada, distinguiendo
+(cardinalidad de conjuntos) sobre el mensaje o código de entrada, distinguiendo
 conjuntos vacíos, unitarios y con más de un elemento. Finalmente, se eliminan
 las clases insatisfacibles mediante \verb|prunett|, se genera un caso por cada
 hoja con \verb|gentc| y se exportan las especificaciones y casos de prueba
@@ -612,36 +612,36 @@ El archivo exportado es \verb|codec_codificar-tt.slog|.
 \subsubsection{Casos de prueba}
 
 \begin{verbatim}
-decodificar_tc_12 is:
-Codigo = {[0,2]},
-CodeTable = {[char:n1,2]}
+  decodificar_tc_12 is:
+  Codigo = {[0,2]},
+  CodeTable = {[char:n1,2]}
 
-decodificar_tc_13 is:
-Codigo = {[0,3],[1,3]},
-CodeTable = {[char:n2,3]}
+  decodificar_tc_13 is:
+  Codigo = {[0,3],[1,3]},
+  CodeTable = {[char:n2,3]}
 
-decodificar_tc_21 is:
-Codigo = {}
+  decodificar_tc_21 is:
+  Codigo = {}
 
-decodificar_tc_31 is:
-CodeTable = {},
-Codigo = {}
+  decodificar_tc_31 is:
+  CodeTable = {},
+  Codigo = {}
 
-decodificar_tc_32 is:
-CodeTable = {},
-Codigo = {[1,0]}
+  decodificar_tc_32 is:
+  CodeTable = {},
+  Codigo = {[1,0]}
 
-decodificar_tc_33 is:
-CodeTable = {},
-Codigo = {[0,2],[1,3]}
+  decodificar_tc_33 is:
+  CodeTable = {},
+  Codigo = {[0,2],[1,3]}
 
-decodificar_tc_42 is:
-CodeTable = {},
-Codigo = {[0,1]}
+  decodificar_tc_42 is:
+  CodeTable = {},
+  Codigo = {[0,1]}
 
-decodificar_tc_43 is:
-CodeTable = {},
-Codigo = {[0,3],[1,2]}
+  decodificar_tc_43 is:
+  CodeTable = {},
+  Codigo = {[0,3],[1,2]}
 \end{verbatim}
 
 Se ve que los casos de prueba generados son:
