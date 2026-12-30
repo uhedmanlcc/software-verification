@@ -316,12 +316,15 @@ yes
 
 \section{Simulaciones}
 
-Para comprobar los invariantes después de cada operación, se indican en
-la lista asociada al estado inicial de Next. Se comprueban la funcionalidad
-de la tabla, la funcionalidad de su inversa y los límites del intervalo de
-códigos. Next informa los incumplimientos; si un invariante se satisface,
-no imprime un mensaje adicional. Ambas simulaciones se deben repetir con
-esta configuración.
+Se realizaron dos simulaciones mediante el entorno Next para validar
+distintos escenarios funcionales del sistema. En ambas simulaciones se
+verificaron los tres invariantes después de cada operación, indicándolos
+en la lista asociada al estado inicial.
+
+Se comprobó la funcionalidad de la tabla de códigos, la funcionalidad
+de su inversa y los límites del intervalo de códigos. Next informa
+cuando un invariante no se satisface. Durante las dos simulaciones
+no se registraron incumplimientos de los invariantes.
 
 \subsection{Simulación 1}
 
@@ -329,7 +332,9 @@ En esta simulación se muestra un caso exitoso de uso: primero se registra un me
 luego se codifica y finalmente se decodifica el código obtenido.
 
 \begin{verbatim}
-  {log}=> [initial] 
+  {log}=> [initial]:[codeTablePfun,
+                     codeTableInjInv,
+                     codesAreConsecutive]
   >> setCodec(Mensaje:{[1,h],[2,e],[3,l],[4,l],[5,o]}, Rep) 
   >> codificar(Mensaje:{[1,h],[2,e],[3,l],[4,l],[5,o]}, Codigo,  Rep) 
   >> decodificar(Codigo:Codigo,Mensaje,Rep).
@@ -361,7 +366,9 @@ intenta configurar el codificador con un mensaje vacío, lo que debe preservar
 la tabla vigente.
 
 \begin{verbatim}
-  {log}=> [initial] 
+  {log}=> [initial]:[codeTablePfun,
+                     codeTableInjInv,
+                     codesAreConsecutive]
   >> setCodec( Mensaje:{[1,a],[2,a],[3,b]}, Rep ) 
   >> codificar( Mensaje:{[1,a],[2,b],[3,a]}, Codigo, Rep) 
   >> decodificar(Codigo:Codigo, Mensaje, Rep) 
