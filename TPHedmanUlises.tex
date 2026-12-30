@@ -435,11 +435,11 @@ consecutividad de los códigos. Dichos casos evalúan las restricciones de las
 operaciones independientemente de los invariantes; no representan necesariamente
 estados alcanzables desde la inicialización.
 
-\textbf{Resultados de referencia:} los árboles y los casos que se muestran a
-continuación fueron generados con la versión previa del prototipo. Deben
-regenerarse con la versión corregida, exportarse y reemplazarse por los
-resultados de la nueva ejecución; se debe comprobar que cada hoja tenga un
-caso de prueba. No se presentan estos resultados previos como una nueva ejecución.
+Para cada operación se generó un caso de prueba por cada hoja del
+árbol resultante después de la poda. En total se obtuvieron 19 casos
+de prueba: tres para SetCodec, ocho para Codificar y ocho para
+Decodificar. Las clases y los casos de prueba fueron exportados
+a sus respectivos archivos.
 
 \subsection{SetCodec}
 
@@ -620,11 +620,11 @@ Codigo = {}
 
 decodificar_tc_32 is:
 CodeTable = {},
-Codigo = {[0,0]}
+Codigo = {[1,0]}
 
 decodificar_tc_33 is:
 CodeTable = {},
-Codigo = {[0,0],[1,1]}
+Codigo = {[0,2],[1,3]}
 
 decodificar_tc_42 is:
 CodeTable = {},
@@ -632,17 +632,17 @@ Codigo = {[0,1]}
 
 decodificar_tc_43 is:
 CodeTable = {},
-Codigo = {[1,2],[0,0]}
+Codigo = {[0,3],[1,2]}
 \end{verbatim}
 
 Se ve que los casos de prueba generados son:
 \begin{itemize}
-  \item Decodificar un código con un caracter con una tabla de códigos no vacía.
-  \item Decodificar un código con varios caracteres y una tabla de códigos no vacía.
-  \item Decodificar un código vacío sin tabla de códigos.
+  \item Decodificar un código con un elemento y una tabla de códigos no vacía.
+  \item Decodificar un código con varios elementos y una tabla de códigos no vacía.
+  \item Decodificar un código vacío sin restricciones sobre la tabla de códigos.
   \item Decodificar un código vacío con una tabla de códigos vacía.
-  \item Decodificar un código con un caracter con una tabla de códigos vacía.
-  \item Decodificar un código con varios caracteres con una tabla de códigos vacía.
+  \item Decodificar un código con un elemento y una tabla de códigos vacía.
+  \item Decodificar un código con varios elementos y una tabla de códigos vacía.
 \end{itemize}
 El archivo exportado es \verb|codec_decodificar-tt.slog|.
 

@@ -1,28 +1,28 @@
 codificar_ts_12(Mensaje,CodeTable) :-
-  subset(_37870,_37860) &
-  dom(CodeTable,_37860) &
-  ran(Mensaje,_37870) &
-  dec([_37870,_37860],set(char)) &
+  subset(_112538,_112528) &
+  dom(CodeTable,_112528) &
+  ran(Mensaje,_112538) &
+  dec([_112538,_112528],set(char)) &
   Mensaje neq {} &
   pfun(Mensaje) &
-  Mensaje={_38444} &
-  dec(_38444,[int,char]).
+  Mensaje={_113112} &
+  dec(_113112,[int,char]).
 
 codificar_tc_12(Mensaje,CodeTable) :-
   CodeTable={[char:n2,1]} &
   Mensaje={[0,char:n2]}.
 
 codificar_ts_13(Mensaje,CodeTable) :-
-  subset(_37870,_37860) &
-  dom(CodeTable,_37860) &
-  ran(Mensaje,_37870) &
-  dec([_37870,_37860],set(char)) &
+  subset(_112538,_112528) &
+  dom(CodeTable,_112528) &
+  ran(Mensaje,_112538) &
+  dec([_112538,_112528],set(char)) &
   Mensaje neq {} &
   pfun(Mensaje) &
-  Mensaje={_38444,_38506/_38508} &
-  _38444 neq _38506 &
-  dec([_38444,_38506],[int,char]) &
-  dec(_38508,set([int,char])).
+  Mensaje={_113112,_113174/_113176} &
+  _113112 neq _113174 &
+  dec([_113112,_113174],[int,char]) &
+  dec(_113176,set([int,char])).
 
 codificar_tc_13(Mensaje,CodeTable) :-
   CodeTable={[char:n3,2]} &
@@ -40,8 +40,8 @@ codificar_tc_21(Mensaje,CodeTable) :-
 codificar_ts_22(Mensaje,CodeTable) :-
   CodeTable={} &
   pfun(Mensaje) &
-  Mensaje={_38444} &
-  dec(_38444,[int,char]).
+  Mensaje={_113112} &
+  dec(_113112,[int,char]).
 
 codificar_tc_22(Mensaje,CodeTable) :-
   CodeTable={} &
@@ -50,42 +50,42 @@ codificar_tc_22(Mensaje,CodeTable) :-
 codificar_ts_23(Mensaje,CodeTable) :-
   CodeTable={} &
   pfun(Mensaje) &
-  Mensaje={_38444,_38506/_38508} &
-  _38444 neq _38506 &
-  dec([_38444,_38506],[int,char]) &
-  dec(_38508,set([int,char])).
+  Mensaje={_113112,_113174/_113176} &
+  _113112 neq _113174 &
+  dec([_113112,_113174],[int,char]) &
+  dec(_113176,set([int,char])).
 
 codificar_tc_23(Mensaje,CodeTable) :-
   CodeTable={} &
   Mensaje={[0,char:n2],[1,char:n3]}.
 
 codificar_ts_32(Mensaje,CodeTable) :-
-  _38146 nin _38098 &
-  dom(CodeTable,_38098) &
-  [_38176,_38146]in Mensaje &
-  dec(_38098,set(char)) &
-  dec(_38146,char) &
-  dec(_38176,int) &
+  _112814 nin _112766 &
+  dom(CodeTable,_112766) &
+  [_112844,_112814]in Mensaje &
+  dec(_112766,set(char)) &
+  dec(_112814,char) &
+  dec(_112844,int) &
   pfun(Mensaje) &
-  Mensaje={_38444} &
-  dec(_38444,[int,char]).
+  Mensaje={_113112} &
+  dec(_113112,[int,char]).
 
 codificar_tc_32(Mensaje,CodeTable) :-
   CodeTable={} &
   Mensaje={[0,char:n1]}.
 
 codificar_ts_33(Mensaje,CodeTable) :-
-  _38146 nin _38098 &
-  dom(CodeTable,_38098) &
-  [_38176,_38146]in Mensaje &
-  dec(_38098,set(char)) &
-  dec(_38146,char) &
-  dec(_38176,int) &
+  _112814 nin _112766 &
+  dom(CodeTable,_112766) &
+  [_112844,_112814]in Mensaje &
+  dec(_112766,set(char)) &
+  dec(_112814,char) &
+  dec(_112844,int) &
   pfun(Mensaje) &
-  Mensaje={_38444,_38506/_38508} &
-  _38444 neq _38506 &
-  dec([_38444,_38506],[int,char]) &
-  dec(_38508,set([int,char])).
+  Mensaje={_113112,_113174/_113176} &
+  _113112 neq _113174 &
+  dec([_113112,_113174],[int,char]) &
+  dec(_113176,set([int,char])).
 
 codificar_tc_33(Mensaje,CodeTable) :-
   CodeTable={} &
