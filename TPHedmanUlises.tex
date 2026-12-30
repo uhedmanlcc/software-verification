@@ -505,54 +505,54 @@ Se ve que los casos de prueba generados son:
 \begin{samepage}
 \begin{verbatim}
   codificar_vis
-    codificar_dnf_1
-      codificar_sc_11 -> codificar_tc_11
-      codificar_sc_12 -> codificar_tc_12
-      codificar_sc_13 -> codificar_tc_13
-    codificar_dnf_2
-      codificar_sc_22 -> codificar_tc_22
-      codificar_sc_23 -> codificar_tc_23
-    codificar_dnf_3
-      codificar_sc_31 -> codificar_tc_31
-    codificar_dnf_4
-      codificar_sc_42 -> codificar_tc_42
-      codificar_sc_43 -> codificar_tc_43
+  codificar_dnf_1
+    codificar_sc_12 -> codificar_tc_12
+    codificar_sc_13 -> codificar_tc_13
+  codificar_dnf_2
+    codificar_sc_21 -> codificar_tc_21
+    codificar_sc_22 -> codificar_tc_22
+    codificar_sc_23 -> codificar_tc_23
+  codificar_dnf_3
+    codificar_sc_32 -> codificar_tc_32
+    codificar_sc_33 -> codificar_tc_33
+  codificar_dnf_4
+    codificar_sc_41 -> codificar_tc_41
 \end{verbatim}
 \end{samepage}
 
 \subsubsection{Casos de prueba}
 
 \begin{verbatim}
-  codificar_tc_11 is:
-  CodeTable = {},
-  Mensaje = {}
-
   codificar_tc_12 is:
-  CodeTable = {},
-  Mensaje = {[0,char:n0]}
-
-  codificar_tc_13 is:
-  CodeTable = {},
-  Mensaje = {[0,char:n0],[1,char:n1]}
-
-  codificar_tc_22 is:
-  CodeTable = {},
-  Mensaje = {[0,char:n1]}
-
-  codificar_tc_23 is:
-  CodeTable = {},
-  Mensaje = {[1,char:n2],[0,char:n0]}
-
-  codificar_tc_31 is:
-  Mensaje = {}
-
-  codificar_tc_42 is:
   CodeTable = {[char:n2,1]},
   Mensaje = {[0,char:n2]}
 
-  codificar_tc_43 is:
+  codificar_tc_13 is:
   CodeTable = {[char:n3,2]},
   Mensaje = {[0,char:n3],[1,char:n3]}
+
+  codificar_tc_21 is:
+  CodeTable = {},
+  Mensaje = {}
+
+  codificar_tc_22 is:
+  CodeTable = {},
+  Mensaje = {[1,char:n0]}
+
+  codificar_tc_23 is:
+  CodeTable = {},
+  Mensaje = {[0,char:n2],[1,char:n3]}
+
+  codificar_tc_32 is:
+  CodeTable = {},
+  Mensaje = {[0,char:n1]}
+
+  codificar_tc_33 is:
+  CodeTable = {},
+  Mensaje = {[0,char:n3],[1,char:n2]}
+
+  codificar_tc_41 is:
+  Mensaje = {}
 \end{verbatim}
 
 Se ve que los casos de prueba generados son:
@@ -560,10 +560,11 @@ Se ve que los casos de prueba generados son:
   \item Codificar un mensaje vacío con una tabla de códigos vacía.
   \item Codificar un mensaje con un caracter y una tabla de códigos vacía.
   \item Codificar un mensaje con varios caracteres y una tabla de códigos vacía.
-  \item Codificar un mensaje vacío sin tabla de códigos.
+  \item Codificar un mensaje vacío sin restricciones sobre la tabla de códigos.
   \item Codificar un mensaje con un caracter y una tabla de códigos no vacía.
   \item Codificar un mensaje con varios caracteres y una tabla de códigos no vacía.
 \end{itemize}
+
 El archivo exportado es \verb|codec_codificar-tt.slog|.
 
 \subsection{Decodificar}
