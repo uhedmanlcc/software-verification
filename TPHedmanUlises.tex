@@ -223,7 +223,7 @@ de códigos para recuperar los caracteres originales.
   Decodificar \defs DecodificarOk \lor DecodificarError
 \end{zed}
 
-\section{Teoremas}
+\subsection{Teoremas}
 
 \begin{theorem}{SetCodecPI}
   \forall SetCodec | CodecInv \spot CodecInv'
@@ -236,6 +236,10 @@ de códigos para recuperar los caracteres originales.
 \begin{theorem}{DecodificarPI}
   \forall Decodificar | CodecInv \spot CodecInv'
 \end{theorem}
+
+La especificación formal fue sometida al control de tipos mediante
+Z/EVES versión 2.3. Se verificaron satisfactoriamente todas las
+definiciones, esquemas y teoremas, sin detectarse errores de tipado.
 
 \section{Interacción con el VCG}
 
